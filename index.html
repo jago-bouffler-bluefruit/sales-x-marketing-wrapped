@@ -144,8 +144,9 @@ body{background:var(--bf-light-grey);font-family:var(--body);color:var(--bf-purp
 .card.active .vine .lf,.card.active .vine .sp{animation:vLeaf .6s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes vGrow{to{stroke-dashoffset:0}}
 @keyframes vLeaf{to{opacity:1;transform:none}}
-.growth{right:18px;bottom:66px;width:170px;height:auto;opacity:0}
+.growth{right:18px;bottom:44px;width:150px;height:auto;opacity:0}   /* sits low enough to clear the text above it */
 .card.active .growth{animation:succIn 1.2s ease-out .2s forwards}
+@media (max-height:740px){.growth{width:112px;bottom:16px;right:66px}}   /* short phones: tucked in beside the sound button, below the text */
 .row.has-icon{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
 .ricon{width:44px;height:38px;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.succ,.growth,.vine .lf,.vine .sp,.vine .fl{opacity:1!important;transform:none!important;animation:none!important}.vine .st{stroke-dashoffset:0;animation:none!important}}
@@ -323,6 +324,7 @@ const CARDS = [
 
   { type:"finale", theme:"darkblue", bottom:"short",
     title:"…this is the strongest forecast Bluefruit has ever had for the year ahead.",
+    value:4.2, decimals:1, prefix:"£", suffix:"m", label:"in baseline projected sales for 2027", sub:"Already above our £4m breakeven.",
     note:"Thank you for your help in 2026. Here’s to a fantastic 2027!" }
 ];
 
@@ -434,7 +436,10 @@ function render(c, i){
       h = k + R(`<div class="grid">${c.items.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>`)
         + R(`<div class="label">${c.title}</div>`) + (c.button === false ? "" : R(`<button class="btn" id="replay">Watch again</button>`, "top")); break;
     case "finale":
-      h = R(`<div class="title" style="font-size:clamp(38px,12cqw,54px)">${c.title}</div>`) + R(`<p class="note">${c.note}</p>`)
+      h = R(`<div class="title" style="font-size:clamp(${c.value ? "26px,min(9cqw,4.4vh),42px" : "38px,12cqw,54px"})">${c.title}</div>`)
+        + (c.value ? R(`<div class="big mid" style="margin-top:18px" data-count="${c.value}" data-dec="${c.decimals||0}" data-pre="${c.prefix||""}" data-suf="${c.suffix||""}">${c.prefix||""}${fmt(c.value,c.decimals||0)}${c.suffix||""}</div>`)
+          + R(`<div class="label">${c.label}</div>`) + (c.sub ? R(`<p class="note" style="margin-top:6px">${c.sub}</p>`) : "") : "")
+        + R(`<p class="note" style="margin-top:${c.value ? 22 : 0}px">${c.note}</p>`)
         + R(`<button class="btn" id="replay">Watch again</button>`, "top") + `<canvas class="confetti" aria-hidden="true"></canvas>`; break;
   }
   const el = document.createElement("section");
